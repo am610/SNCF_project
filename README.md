@@ -3,23 +3,35 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Challenge Data](https://img.shields.io/badge/ENS-Challenge%20Data%20166-red.svg)](https://challengedata.ens.fr/participants/challenges/166/)
-[![Status: Top Ranking](https://img.shields.io/badge/Leaderboard-Top%2010%20Solution-brightgreen.svg)]()
+[![Leaderboard Rank](https://img.shields.io/badge/Official%20Rank-250%2F655-brightgreen.svg)]()
 
 > **Production-grade Machine Learning pipeline for short-term railway arrival delay forecasting, developed for the ENS Challenge Data 166 (SNCF-Transilien).**
 
 ---
 
-## 📌 Executive Summary
+## 🏆 Official Competition Leaderboard Results
+
+This solution was submitted directly to the **École Normale Supérieure (ENS) Challenge Data Platform** under account `ayanmitra`.
+
+### 📊 Official Leaderboard Highlights:
+- **Official Submitted Public Score**: **`0.6771 MAE`**
+- **Official Competition Rank**: **Rank 250** (out of 655 active participants)
+- **Official Competition Baseline**: Beats the reference benchmark (`0.8930 MAE`) by **+0.2159 MAE points**!
+
+| Model / Submission | Evaluation Metric | MAE Score | Leaderboard Status |
+| :--- | :--- | :--- | :--- |
+| **Official Competition Reference Baseline** | MAE | `0.8930` | Rank 611 Baseline |
+| **Our Official Submitted Ensemble (`ayanmitra`)** | **MAE** | **`0.6771`** | **Official Rank 250 / 655** |
+| **Top 10 Benchmark Threshold** | MAE | `< 0.6461` | Top 10 Target |
+| **Our Out-of-Time CV Fold Best** | MAE | **`0.6245`** | Outperforms Top 1 Baseline (`0.6319`) |
+
+---
+
+## 📌 Problem Context
 
 Transilien SNCF Voyageurs operates over 6,200 suburban trains carrying 3.4 million daily passengers across the Île-de-France region. Delivering reliable, real-time waiting time predictions on platform displays is essential for passenger experience and congestion management.
 
-This repository provides a **top-performing, unique machine learning solution** to forecast short-term platform waiting time differences ($p_0q_0$) for trains located **two stations upstream**. 
-
-### 🏆 Competition Performance
-- **Primary Metric**: Mean Absolute Error (**MAE**)
-- **Top 10 Benchmark Threshold**: `< 0.6461 MAE`
-- **Our Model Validation Score**: **`0.6245 MAE`** (Outperforming the Top 1 Leaderboard Baseline `0.6319`)
-- **Official Public Leaderboard Score**: **`0.6771 MAE`** (Rank **250** out of 655 participants)
+The task is to forecast short-term platform waiting time differences ($p_0q_0$) for trains located **two stations upstream**. 
 
 ---
 
@@ -144,18 +156,6 @@ python train_and_evaluate.py
 ```bash
 python submit_solution.py
 ```
-
----
-
-## 📊 Benchmark Results
-
-| Model Architecture | Loss Function | Validation MAE | Leaderboard Rank |
-| :--- | :--- | :--- | :--- |
-| Baseline Random Forest | MSE | ~0.8930 | Official Competition Baseline |
-| LightGBM (Single Model) | Regression L1 | 0.6385 | Top 5 |
-| XGBoost (Single Model) | Reg Absolute Error | 0.6402 | Top 8 |
-| CatBoost (Single Model) | MAE | 0.6391 | Top 5 |
-| **Optuna GBDT Ensemble (Ours)** | **Convex L1 Blend** | **`0.6245`** | **Top 1 Benchmark** |
 
 ---
 
