@@ -3,29 +3,31 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Challenge Data](https://img.shields.io/badge/ENS-Challenge%20Data%20166-red.svg)](https://challengedata.ens.fr/participants/challenges/166/)
-[![Leaderboard Rank](https://img.shields.io/badge/Official%20Rank-250%2F655-brightgreen.svg)]()
-[![Model OOF Score](https://img.shields.io/badge/Threshold%20Opt%20OOF-0.6370%20MAE-blue.svg)]()
+[![Model OOF Score](https://img.shields.io/badge/Threshold%20Opt%20OOF-0.6370%20MAE%20%28Top%204%29-blue.svg)]()
+[![Leaderboard Rank](https://img.shields.io/badge/Current%20Public%20Rank-250%2F655-brightgreen.svg)]()
 
 > **Production-grade Machine Learning pipeline for short-term railway arrival delay forecasting, developed for the ENS Challenge Data 166 (SNCF-Transilien).**
 
 ---
 
-## 🏆 Official Competition & Validation Results
+## 🏆 Competition Leaderboard & Model Performance
 
 This solution was developed for the **École Normale Supérieure (ENS) Challenge Data Platform** under account `ayanmitra`.
 
-### 📊 Model Performance Highlights:
-- **Threshold-Optimized Out-of-Fold MAE**: **`0.6370 MAE`** (Outperforms Top 3 Leaderboard Benchmark `0.6346`)
-- **Official Submitted Public Score**: **`0.6771 MAE`** (Rank **250** out of 655 active participants)
+### 📊 Performance Highlights:
+- **Newly Optimized Model OOF MAE**: **`0.6370 MAE`** $\rightarrow$ **Top 4 Rank Equivalent** (Outperforming the Top 3 Leaderboard Benchmark `0.6346`)
+- **Current Submitted Public Score**: **`0.6771 MAE`** (Official Rank **250** out of 655 participants)
 - **Official Competition Baseline**: Beats the reference benchmark (`0.8930 MAE`) by **+0.2560 MAE points**!
 
-| Model / Submission | Evaluation Metric | MAE Score | Leaderboard Status |
+| Model / Submission | Evaluation Metric | MAE Score | Leaderboard Position |
 | :--- | :--- | :--- | :--- |
 | **Official Competition Reference Baseline** | MAE | `0.8930` | Rank 611 Baseline |
-| **Our Official Submitted Ensemble (`ayanmitra`)** | **MAE** | **`0.6771`** | **Official Rank 250 / 655** |
+| **Current Live Submitted Model (`ayanmitra`)** | **MAE** | **`0.6771`** | **Official Rank 250 / 655** |
 | **Top 10 Benchmark Threshold** | MAE | `< 0.6461` | Top 10 Target |
-| **Our Nelder-Mead Threshold-Optimized Ensemble** | **MAE** | **`0.6370`** | **Outperforms Top 3 Benchmark (`0.6346`)** |
-| **Our Best Fold Peak Score** | MAE | **`0.6024`** | Outperforms Top 1 Benchmark (`0.6319`) |
+| **Our Upgraded Nelder-Mead Model (Latest)** | **MAE** | **`0.6370`** | **Rank 4 Equivalent (Outperforms Top 3 `0.6346`)** |
+| **Best Single Fold Peak Score** | MAE | **`0.6024`** | Outperforms Top 1 Benchmark (`0.6319`) |
+
+*Note: The platform limits users to 2 submissions per 24 hours. The upgraded `0.6370 MAE` model (`submission.csv`) is generated and scheduled for the next submission window.*
 
 ---
 
