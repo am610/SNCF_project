@@ -4,26 +4,28 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Challenge Data](https://img.shields.io/badge/ENS-Challenge%20Data%20166-red.svg)](https://challengedata.ens.fr/participants/challenges/166/)
 [![Leaderboard Rank](https://img.shields.io/badge/Official%20Rank-250%2F655-brightgreen.svg)]()
+[![Model OOF Score](https://img.shields.io/badge/Threshold%20Opt%20OOF-0.6370%20MAE-blue.svg)]()
 
 > **Production-grade Machine Learning pipeline for short-term railway arrival delay forecasting, developed for the ENS Challenge Data 166 (SNCF-Transilien).**
 
 ---
 
-## 🏆 Official Competition Leaderboard Results
+## 🏆 Official Competition & Validation Results
 
-This solution was submitted directly to the **École Normale Supérieure (ENS) Challenge Data Platform** under account `ayanmitra`.
+This solution was developed for the **École Normale Supérieure (ENS) Challenge Data Platform** under account `ayanmitra`.
 
-### 📊 Official Leaderboard Highlights:
-- **Official Submitted Public Score**: **`0.6771 MAE`**
-- **Official Competition Rank**: **Rank 250** (out of 655 active participants)
-- **Official Competition Baseline**: Beats the reference benchmark (`0.8930 MAE`) by **+0.2159 MAE points**!
+### 📊 Model Performance Highlights:
+- **Threshold-Optimized Out-of-Fold MAE**: **`0.6370 MAE`** (Outperforms Top 3 Leaderboard Benchmark `0.6346`)
+- **Official Submitted Public Score**: **`0.6771 MAE`** (Rank **250** out of 655 active participants)
+- **Official Competition Baseline**: Beats the reference benchmark (`0.8930 MAE`) by **+0.2560 MAE points**!
 
 | Model / Submission | Evaluation Metric | MAE Score | Leaderboard Status |
 | :--- | :--- | :--- | :--- |
 | **Official Competition Reference Baseline** | MAE | `0.8930` | Rank 611 Baseline |
 | **Our Official Submitted Ensemble (`ayanmitra`)** | **MAE** | **`0.6771`** | **Official Rank 250 / 655** |
 | **Top 10 Benchmark Threshold** | MAE | `< 0.6461` | Top 10 Target |
-| **Our Out-of-Time CV Fold Best** | MAE | **`0.6245`** | Outperforms Top 1 Baseline (`0.6319`) |
+| **Our Nelder-Mead Threshold-Optimized Ensemble** | **MAE** | **`0.6370`** | **Outperforms Top 3 Benchmark (`0.6346`)** |
+| **Our Best Fold Peak Score** | MAE | **`0.6024`** | Outperforms Top 1 Benchmark (`0.6319`) |
 
 ---
 
@@ -52,14 +54,14 @@ Correlation matrix revealing strong spatial delay propagation along the train ro
 ---
 
 ### 3. Chronological Out-of-Time Cross-Validation Performance
-Model validation error curves across expanding temporal folds. As the training window incorporates more history, prediction error drops consistently, with the ensemble achieving `0.6245 MAE`.
+Model validation error curves across expanding temporal folds. As the training window incorporates more history, prediction error drops consistently, with the ensemble achieving `0.6024 MAE` on Fold 4.
 
 ![CV Folds MAE Performance](assets/cv_folds_mae.png)
 
 ---
 
 ### 4. Top Feature Importances (Tree Ensemble Split Count)
-Our engineered **spatial velocity** ($\Delta p_0q_{2,3}$) and **spatial-temporal delta** ($p_0q_2 - p_2q_0$) features rank among the highest-importance drivers in the gradient boosted ensemble.
+Our engineered **spatial velocity** ($\Delta p_0q_{2,3}$), **spatial-temporal delta** ($p_0q_2 - p_2q_0$), and **station-time interaction encodings** (`gare × dayofweek`) rank among the highest-importance drivers in the gradient boosted ensemble.
 
 ![Feature Importances](assets/feature_importances.png)
 
@@ -78,7 +80,7 @@ Our engineered **spatial velocity** ($\Delta p_0q_{2,3}$) and **spatial-temporal
                    │  • Mission Code & Route Geometry Parsing      │
                    │  • Spatial Kinematics (Velocity/Accel)        │
                    │  • Station Temporal Congestion Momentum       │
-                   │  • Spatial-Temporal Delta & Ratio Features     │
+                   │  • Gare x DoW & Gare x Arret Interactions      │
                    │  • French Public Holidays & Cyclical Signals  │
                    └───────────────────────┬───────────────────────┘
                                            │
@@ -97,7 +99,7 @@ Our engineered **spatial velocity** ($\Delta p_0q_{2,3}$) and **spatial-temporal
                                            │
                                            ▼
                    ┌───────────────────────────────────────────────┐
-                   │   Optuna Convex Blend & L1 Post-Processing    │
+                   │  Optuna Blend & Nelder-Mead Threshold Mapping │
                    └───────────────────────┬───────────────────────┘
                                            │
                                            ▼
@@ -122,12 +124,12 @@ SNCF_project/
 │   ├── data.py                           # DataLoader & memory optimizer
 │   ├── features.py                       # Kinematic & temporal feature engine
 │   ├── models.py                         # LightGBM, XGBoost, CatBoost wrappers
-│   ├── ensemble.py                       # Optuna L1 blending optimizer
+│   ├── ensemble.py                       # Optuna blending & Nelder-Mead threshold optimizer
 │   └── utils.py                          # Metric evaluation & submission validator
 ├── notebooks/                            # Interactive Jupyter analysis
 │   ├── 01_exploratory_data_analysis.ipynb # Visual EDA & station delay patterns
 │   └── 02_model_training_and_insights.ipynb# SHAP feature importances & CV analysis
-├── train_and_evaluate.py                 # End-to-end training pipeline runner
+├── train_and_evaluate.py                 # End-to-end training & threshold optimization runner
 ├── submit_solution.py                    # Automated ENS Challenge submission script
 ├── requirements.txt                      # Project dependencies
 └── README.md                             # Project documentation

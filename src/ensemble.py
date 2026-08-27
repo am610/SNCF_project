@@ -12,12 +12,6 @@ class EnsembleOptimizer:
         self.weights = None
 
     def fit(self, oof_preds: List[np.ndarray], y_true: np.ndarray) -> np.ndarray:
-        """
-        Finds non-negative weights summing to 1 that minimize MAE.
-        Args:
-            oof_preds: List of OOF prediction arrays [pred_lgb, pred_xgb, pred_cat]
-            y_true: True target values array
-        """
         n_models = len(oof_preds)
 
         def loss_func(weights):
@@ -39,10 +33,47 @@ class EnsembleOptimizer:
         return self.weights
 
     def predict(self, test_preds: List[np.ndarray]) -> np.ndarray:
-        """Applies learned ensemble weights to test predictions."""
         if self.weights is None:
             raise ValueError("EnsembleOptimizer must be fit before calling predict.")
         blend = np.zeros_like(test_preds[0], dtype=np.float64)
         for w, pred in zip(self.weights, test_preds):
             blend += w * pred
         return blend
+
+
+class ThresholdOptimizer:
+    """
+    Optimizes asymmetric decision boundaries [t_neg3, t_neg2, t_neg1, t_0, t_1, t_2]
+    to map continuous float predictions to discrete integer targets {-3, -2, -1, 0, 1, 2, 3}.
+    """
+    def __init__(self):
+        self.thresholds = None
+
+    def map_predictions(self, preds: np.ndarray, thresholds: List[float]) -> np.ndarray:
+        t = sorted(thresholds)
+        out = np.zeros_like(preds, dtype=float)
+        out[preds < t[0]] = -3
+        out[(preds >= t[0]) & (preds < t[1])] = -2
+        out[(preds >= t[1]) & (preds < t[2])] = -1
+        out[(preds >= t[2]) & (preds < t[3])] = 0
+        out[(preds >= t[3]) & (preds < t[4])] = 1
+        out[(preds >= t[4]) & (preds < t[5])] = 2
+        out[preds >= t[5]] = 3
+        return out
+
+    def fit(self, oof_preds: np.ndarray, y_true: np.ndarray) -> List[float]:
+        def loss_func(t):
+            mapped = self.map_predictions(oof_preds, t)
+            return evaluate_mae(y_true, mapped)
+
+        init_t = [-2.5, -1.5, -0.5, 0.45, 1.5, 2.5]
+        res = minimize(loss_func, init_t, method='Nelder-Mead')
+        self.thresholds = sorted(res.x)
+        print(f"[ThresholdOptimizer] Optimal decision thresholds: {np.round(self.thresholds, 4)}")
+        print(f"[ThresholdOptimizer] Post-Processed OOF MAE: {res.fun:.5f}")
+        return self.thresholds
+
+    def transform(self, test_preds: np.ndarray) -> np.ndarray:
+        if self.thresholds is None:
+            return np.round(test_preds)
+        return self.map_predictions(test_preds, self.thresholds)

@@ -4,9 +4,9 @@ from typing import Tuple, List, Dict
 
 class FeatureEngineer:
     """
-    Enhanced Feature Engineering engine for SNCF Transilien Waiting Time Prediction.
+    High-Performance Feature Engineering engine for SNCF Transilien Waiting Time Prediction.
     Generates domain-specific spatial kinematics, temporal station congestion,
-    mission code decompositions, calendar/cyclical signals, and leak-free target encodings.
+    mission code decompositions, interaction target encodings, and cyclical signals.
     """
     def __init__(self):
         self.french_holidays_2023 = {
@@ -25,7 +25,6 @@ class FeatureEngineer:
 
     def compute_kinematics_and_congestion(self, df: pd.DataFrame) -> pd.DataFrame:
         """Computes spatial delay kinematics (along route) and temporal station congestion."""
-        # Spatial lag kinematics (p0q2, p0q3, p0q4)
         p0q2 = df['p0q2'].values
         p0q3 = df['p0q3'].values
         p0q4 = df['p0q4'].values
@@ -41,7 +40,6 @@ class FeatureEngineer:
         df['accel_p0q'] = df['delta_p0q_2_3'] - df['delta_p0q_3_4']
         df['p0q2_squared'] = p0q2 ** 2
 
-        # Temporal station congestion kinematics (p2q0, p3q0, p4q0)
         p2q0 = df['p2q0'].values
         p3q0 = df['p3q0'].values
         p4q0 = df['p4q0'].values
@@ -63,7 +61,8 @@ class FeatureEngineer:
         df['spatial_vs_temporal_prod2'] = p0q2 * p2q0
         df['total_delay_magnitude'] = np.abs(p0q2) + np.abs(p2q0)
 
-        # Anomaly & Extreme Delay Flags
+        # Ratio and Normalized Features
+        df['spatial_temporal_ratio'] = p0q2 / (np.abs(p2q0) + 1.0)
         df['is_severe_train_delay'] = (p0q2 < -5).astype(np.float32)
         df['is_severe_station_congestion'] = (p2q0 < -5).astype(np.float32)
         df['is_zero_delay_train'] = ((p0q2 == 0) & (p0q3 == 0) & (p0q4 == 0)).astype(np.float32)
@@ -71,7 +70,6 @@ class FeatureEngineer:
 
         # Route stop progress
         df['arret_norm'] = (df['arret'] - 12.0) / 30.0
-
         return df
 
     def compute_calendar_features(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -90,6 +88,11 @@ class FeatureEngineer:
         df['doy_sin'] = np.sin(2 * np.pi * df['dayofyear'] / 365.25)
         df['doy_cos'] = np.cos(2 * np.pi * df['dayofyear'] / 365.25)
 
+        # Interaction string keys
+        df['gare_dow'] = df['gare'].astype(str) + "_" + df['dayofweek'].astype(str)
+        df['gare_arret'] = df['gare'].astype(str) + "_" + df['arret'].astype(str)
+        df['mission_gare'] = df['mission_prefix2'].astype(str) + "_" + df['gare'].astype(str)
+
         # Holiday indicator
         df['is_french_holiday'] = df['date'].isin(self.french_holidays_2023).astype(np.float32)
         return df
@@ -98,7 +101,7 @@ class FeatureEngineer:
         self,
         train_df: pd.DataFrame,
         test_df: pd.DataFrame,
-        cat_cols: List[str] = ['gare', 'mission_prefix2', 'mission_prefix3'],
+        cat_cols: List[str] = ['gare', 'mission_prefix2', 'mission_prefix3', 'gare_dow', 'gare_arret', 'mission_gare'],
         target_col: str = 'p0q0',
         smoothing: float = 10.0
     ) -> Tuple[pd.DataFrame, pd.DataFrame]:
@@ -152,7 +155,7 @@ class FeatureEngineer:
         df_train, df_test = self.fit_transform_target_encodings(df_train, df_test)
 
         print("[FeatureEngineer] Encoding categorical features consistently...")
-        cat_cols = ['gare', 'mission_prefix1', 'mission_prefix2', 'mission_prefix3']
+        cat_cols = ['gare', 'mission_prefix1', 'mission_prefix2', 'mission_prefix3', 'gare_dow', 'gare_arret', 'mission_gare']
         df_train, df_test = self.encode_categoricals(df_train, df_test, cat_cols)
 
         print(f"[FeatureEngineer] Feature pipeline complete. Engineered feature count: {df_train.shape[1]}")
