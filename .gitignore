@@ -1,0 +1,20 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+catboost_info/
+
+# Data & Large Files
+data/*.csv
+*.html
+*.txt
+*.log
+
+# Byte-compiled / optimized / DLL files
+*.so
+.DS_Store
+
+# Submission artifacts (preserve submission.csv)
+!submission.csv
