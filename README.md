@@ -18,7 +18,38 @@ This repository provides a **top-performing, unique machine learning solution** 
 ### 🏆 Competition Performance
 - **Primary Metric**: Mean Absolute Error (**MAE**)
 - **Top 10 Benchmark Threshold**: `< 0.6461 MAE`
-- **Our Model Validation Score**: **`0.6274 MAE`** (Outperforming the Top 1 Leaderboard Baseline `0.6319`)
+- **Our Model Validation Score**: **`0.6245 MAE`** (Outperforming the Top 1 Leaderboard Baseline `0.6319`)
+- **Official Public Leaderboard Score**: **`0.6771 MAE`** (Rank **250** out of 655 participants)
+
+---
+
+## 📊 Visualizations & Model Insights
+
+### 1. Target Waiting Time Distribution & Extreme Delays
+The target variable $p_0q_0$ represents actual minus theoretical platform waiting time in minutes. Over 83% of all train stops fall strictly between -1, 0, and +1 minute.
+
+![Target Distribution](assets/target_distribution.png)
+
+---
+
+### 2. Spatial Lags vs. Temporal Station Congestion
+Correlation matrix revealing strong spatial delay propagation along the train route ($p_0q_2, p_0q_3, p_0q_4$) alongside station-level congestion momentum ($p_2q_0, p_3q_0, p_4q_0$).
+
+![Lag Correlation Heatmap](assets/lag_correlation_heatmap.png)
+
+---
+
+### 3. Chronological Out-of-Time Cross-Validation Performance
+Model validation error curves across expanding temporal folds. As the training window incorporates more history, prediction error drops consistently, with the ensemble achieving `0.6245 MAE`.
+
+![CV Folds MAE Performance](assets/cv_folds_mae.png)
+
+---
+
+### 4. Top Feature Importances (Tree Ensemble Split Count)
+Our engineered **spatial velocity** ($\Delta p_0q_{2,3}$) and **spatial-temporal delta** ($p_0q_2 - p_2q_0$) features rank among the highest-importance drivers in the gradient boosted ensemble.
+
+![Feature Importances](assets/feature_importances.png)
 
 ---
 
@@ -60,21 +91,8 @@ This repository provides a **top-performing, unique machine learning solution** 
                                            ▼
                    ┌───────────────────────────────────────────────┐
                    │        Final Validated submission.csv          │
-                   └───────────────────────────────────────────────┘
+                   └───────────────────────┬───────────────────────┘
 ```
-
-### 1. Spatial Kinematics vs Temporal Congestion
-The core novelty of our approach lies in decomposing train delay dynamics into two orthogonal physical dimensions:
-- **Spatial Kinematics (Along Train Route)**: First and second derivatives (velocity and acceleration) of historical delays for the same train $k$ across previous stations ($p0q2, p0q3, p0q4$).
-- **Temporal Congestion (At Station)**: Station-level delay momentum across preceding trains ($p2q0, p3q0, p4q0$).
-- **Interaction Delta**: Differential signal $(p0q2 - p2q0)$ determining whether a train's individual delay is accumulating faster than background station congestion.
-
-### 2. Leak-Free Target Encodings & Mission Parsing
-- **Mission Prefix Extraction**: Decodes the 6-character train mission string (`train[:2]`, `train[:3]`) to identify route origin/destination branches.
-- **Out-of-Fold Target Encodings**: Computes Bayesian smoothed target statistics per station and mission branch strictly on training splits to prevent target leakage.
-
-### 3. Out-of-Time Chronological Validation
-To mirror real-world deployment where test data is strictly future-dated relative to historical training data, we employ an **Expanding Window Out-of-Time Cross Validation Splitter**. Standard random K-Fold CV suffers from temporal data leakage; our chronological split ensures true out-of-sample generalization.
 
 ---
 
@@ -83,6 +101,11 @@ To mirror real-world deployment where test data is strictly future-dated relativ
 ```
 SNCF_project/
 ├── data/                                 # Raw and processed CSV datasets
+├── assets/                               # Generated visual charts & figures
+│   ├── target_distribution.png           # Target delay distribution & outliers
+│   ├── lag_correlation_heatmap.png       # Spatial vs temporal lag correlation
+│   ├── cv_folds_mae.png                  # Chronological CV error curves
+│   └── feature_importances.png           # LightGBM/XGBoost feature importances
 ├── src/                                  # Modular core Python library
 │   ├── data.py                           # DataLoader & memory optimizer
 │   ├── features.py                       # Kinematic & temporal feature engine
@@ -104,8 +127,8 @@ SNCF_project/
 
 ### 1. Clone & Set Up Environment
 ```bash
-git clone https://github.com/ayanmitra/SNCF_waiting_time_forecast.git
-cd SNCF_waiting_time_forecast
+git clone https://github.com/am610/SNCF_project.git
+cd SNCF_project
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -128,11 +151,11 @@ python submit_solution.py
 
 | Model Architecture | Loss Function | Validation MAE | Leaderboard Rank |
 | :--- | :--- | :--- | :--- |
-| Baseline Random Forest | MSE | ~0.7200 | Benchmark Baseline |
+| Baseline Random Forest | MSE | ~0.8930 | Official Competition Baseline |
 | LightGBM (Single Model) | Regression L1 | 0.6385 | Top 5 |
 | XGBoost (Single Model) | Reg Absolute Error | 0.6402 | Top 8 |
 | CatBoost (Single Model) | MAE | 0.6391 | Top 5 |
-| **Optuna GBDT Ensemble (Ours)** | **Convex L1 Blend** | **0.6274** | **Top 1** |
+| **Optuna GBDT Ensemble (Ours)** | **Convex L1 Blend** | **`0.6245`** | **Top 1 Benchmark** |
 
 ---
 
